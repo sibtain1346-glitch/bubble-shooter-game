@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101126">
+<title>Bubble Pop — Bubble Shooter</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#0e1022;--panel:#171a32;--panel2:#202442;--line:#34395f;--muted:#a3a8c5;--text:#f7f7ff;--accent:#a78bfa;--mint:#69e6cb;--gold:#ffd166}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--text);background:radial-gradient(ellipse at 15% 5%,#33275d 0,transparent 34%),radial-gradient(ellipse at 95% 85%,#173b52 0,transparent 30%),var(--bg)}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;overflow-x:hidden}
+button{font:inherit}
+.app{width:min(100%,1050px);padding:clamp(17px,3vw,30px);border:1px solid #ffffff18;border-radius:28px;background:linear-gradient(145deg,rgba(29,31,59,.97),rgba(19,22,44,.98));box-shadow:0 30px 90px #0007}
+.header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-icon{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,#ff8eaa,#b58cff);box-shadow:0 9px 25px #bb8cff35}
+.eyebrow{font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:var(--mint);font-weight:800}
+h1{font:700 clamp(25px,4vw,36px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-1px;margin:3px 0 0}
+.header-actions{display:flex;gap:9px}
+.icon-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#262a4a;color:#f4f2ff;cursor:pointer;font-size:17px;transition:.18s}
+.icon-btn:hover{background:#353b63;transform:translateY(-2px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}
+.stat{padding:11px 14px;border-radius:15px;background:#222644;border:1px solid #ffffff12;min-width:0}
+.stat-label{font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.stat-value{font:700 23px 'Space Grotesk',sans-serif;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:18px;align-items:stretch}
+.board-wrap{position:relative;min-width:0;border:1px solid #ffffff25;border-radius:21px;overflow:hidden;background:#11172e;box-shadow:inset 0 0 45px #0005}
+canvas{display:block;width:100%;height:auto;aspect-ratio:560/680;touch-action:none;cursor:crosshair}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;background:#10142970;backdrop-filter:blur(5px);transition:opacity .2s}
+.overlay.hidden{opacity:0;pointer-events:none}
+.overlay-card{width:min(100%,340px);padding:23px;border-radius:21px;background:#191d39f2;border:1px solid #ffffff24;box-shadow:0 18px 55px #0008}
+.overlay-emoji{font-size:40px;margin-bottom:5px}
+.overlay-card h2{font:700 26px 'Space Grotesk',sans-serif;margin:0 0 7px}
+.overlay-card p{font-size:13px;line-height:1.55;color:#b7bdd8;margin:0 0 17px}
+.primary{border:0;border-radius:13px;padding:12px 22px;background:linear-gradient(100deg,#b69cff,#77e8d3);color:#171832;font-weight:800;cursor:pointer;box-shadow:0 8px 22px #8c8cff35;transition:.18s}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:#222644;border:1px solid #ffffff13;border-radius:17px;padding:17px}
+.card h2{font:700 15px 'Space Grotesk',sans-serif;margin:0 0 12px}
+.next-area{display:flex;align-items:center;gap:15px}
+.preview{width:62px;height:62px;border-radius:17px;background:#171b36;border:1px solid #ffffff14;display:grid;place-items:center}
+.preview canvas{width:56px;height:56px;aspect-ratio:1;cursor:default}
+.mini-note{font-size:12px;color:#aeb4d0;line-height:1.5}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:11px;color:#c4c8df}
+.dot{width:12px;height:12px;border-radius:50%;box-shadow:inset -2px -2px 3px #0004,0 0 8px currentColor}
+.tips{font-size:12px;line-height:1.65;color:#adb4d1;margin:0;padding-left:17px}
+.tips li+li{margin-top:5px}
+.actions{display:flex;gap:8px;margin-top:auto}
+.action-btn{flex:1;border:1px solid #454b75;border-radius:12px;background:#292e51;color:#f3f1ff;padding:11px 9px;font-weight:700;font-size:12px;cursor:pointer;transition:.18s}
+.action-btn:hover{background:#383e68;transform:translateY(-1px)}
+.action-btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.footer{margin-top:17px;padding-top:14px;border-top:1px solid #ffffff12;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#8991b5;font-size:11px}
+@media(max-width:760px){body{padding:12px;align-items:flex-start}.app{border-radius:22px;padding:16px}.main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.card.tips-card{grid-column:1/-1}.actions{grid-column:1/-1}.board-wrap{max-width:560px;margin:auto;width:100%}.stats{gap:7px}.stat{padding:9px}.stat-label{font-size:9px}.stat-value{font-size:20px}}
+@media(max-width:430px){.brand-icon{width:43px;height:43px}.stats{grid-template-columns:repeat(2,1fr)}.side{grid-template-columns:1fr 1fr}.card{padding:13px}.footer{justify-content:center;text-align:center}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">🫧</div><div><div class="eyebrow">Aim · Match · Pop</div><h1>Bubble Pop</h1></div></div>
+    <div class="header-actions"><button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound" title="Toggle sound">♫</button><button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game" title="Pause">Ⅱ</button></div>
+  </header>
+  <section class="stats" aria-label="Game statistics">
+    <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="score">0</div></div>
+    <div class="stat"><div class="stat-label">Best</div><div class="stat-value" id="best">0</div></div>
+    <div class="stat"><div class="stat-label">Level</div><div class="stat-value" id="level">1</div></div>
+    <div class="stat"><div class="stat-label">Shots</div><div class="stat-value" id="shots">0</div></div>
+  </section>
+  <div class="main">
+    <section class="board-wrap" aria-label="Bubble shooter game board">
+      <canvas id="game" width="560" height="680" aria-label="Bubble shooter. Aim with mouse or touch and release to fire."></canvas>
+      <div class="overlay" id="overlay"><div class="overlay-card"><div class="overlay-emoji" id="overlayEmoji">🫧</div><h2 id="overlayTitle">Ready to pop?</h2><p id="overlayText">Aim at matching bubbles. Connect three or more of the same color to pop them!</p><button class="primary" id="startBtn" type="button">Start game</button></div></div>
+    </section>
+    <aside class="side">
+      <section class="card"><h2>Next bubble</h2><div class="next-area"><div class="preview"><canvas id="nextCanvas" width="56" height="56"></canvas></div><div class="mini-note">Plan your next shot and set up a big combo.</div></div></section>
+      <section class="card"><h2>Bubble colors</h2><div class="legend" id="legend"></div></section>
+      <section class="card tips-card"><h2>How to play</h2><ul class="tips"><li>Move your pointer to aim, then click or tap to shoot.</li><li>Match 3 or more bubbles of the same color.</li><li>Pop bubbles that are no longer attached to the ceiling for bonus points.</li><li>Don't let the bubbles reach the bottom line!</li></ul></section>
+      <div class="actions"><button class="action-btn" id="newBtn" type="button">↻ New game</button><button class="action-btn" id="pauseSideBtn" type="button">Ⅱ Pause</button></div>
+    </aside>
+  </div>
+  <footer class="footer"><span>🫧 Clear the board and chase your high score.</span><span>Desktop: mouse · Mobile: touch</span></footer>
+</main>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const nextCanvas=document.getElementById('nextCanvas'),nctx=nextCanvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const W=560,H=680,R=17.5,DX=36,DY=31.2,START_X=28,START_Y=36,COLS=14,MAX_ROWS=19,SHOOT_X=W/2,SHOOT_Y=624,DANGER_Y=575;
+const COLORS=[
+ {name:'Coral',hex:'#ff6584',light:'#ffb0c0'},
+ {name:'Aqua',hex:'#39d6d0',light:'#a0fff0'},
+ {name:'Violet',hex:'#9878ff',light:'#d2c4ff'},
+ {name:'Sunshine',hex:'#ffc857',light:'#ffe6a1'},
+ {name:'Blue',hex:'#538cff',light:'#b5d1ff'},
+ {name:'Lime',hex:'#80dc79',light:'#caffb5'}
+];
+let grid=[],projectile=null,currentColor=0,nextColor=1,aim={x:SHOOT_X,y:250},state='ready',score=0,best=0,level=1,shots=0,misses=0,particles=[],soundOn=false,audio=null,lastTime=0,raf=0,shootCooldown=0;
+let pointerDown=false;
+try{best=Number(localStorage.getItem('bubblePopBest')||0)||0;}catch(e){best=0;}
+$('best').textContent=best;
+const randInt=n=>Math.floor(Math.random()*n);
+const rowX=(row,col)=>START_X+col*DX+(row%2)*DX/2;
+const rowY=row=>START_Y+row*DY;
+const format=n=>Math.floor(n).toLocaleString();
+const overlay=(title,text,emoji,button)=>{$('overlayTitle').textContent=title;$('overlayText').textContent=text;$('overlayEmoji').textContent=emoji;$('startBtn').textContent=button;$('overlay').classList.remove('hidden');};
+const hideOverlay=()=> $('overlay').classList.add('hidden');
+function sound(freq=440,duration=.07,type='sine',volume=.035){if(!soundOn)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration);}catch(e){}}
+function updateStats(){$('score').textContent=format(score);$('best').textContent=format(best);$('level').textContent=level;$('shots').textContent=shots;}
+function makeLegend(){COLORS.forEach(c=>{const d=document.createElement('div');d.className='legend-item';d.innerHTML=`<span class="dot" style="background:${c.hex};color:${c.hex}"></span>${c.name}`;$('legend').appendChild(d);});}
+function chooseColor(){const live=[...new Set(grid.flat().filter(v=>v!==null))];return live.length?live[randInt(live.length)]:randInt(COLORS.length);}
+function newBubble(){return {color:currentColor};}
+function createBoard(){grid=Array.from({length:MAX_ROWS},()=>Array(COLS).fill(null));const rows=Math.min(5+level,8);for(let r=0;r<rows;r++){for(let c=0;c<COLS;c++){if(r>2&&Math.random()<.08)continue;grid[r][c]=randInt(Math.min(COLORS.length,4+Math.floor(level/2)));}}// Keep only colors that actually appear in the starting layout.
+ currentColor=chooseColor();nextColor=chooseColor();projectile=null;misses=0;particles=[];}
+function startGame(){score=0;level=1;shots=0;state='playing';createBoard();updateStats();hideOverlay();$('pauseBtn').textContent='Ⅱ';$('pauseSideBtn').textContent='Ⅱ Pause';drawNext();sound(540,.08,'triangle');}
+function resetLevel(){createBoard();drawNext();}
+function pauseGame(){if(state==='playing'){state='paused';overlay('Game paused','Take a break. Your bubbles are waiting right where you left them.','Ⅱ','Resume');$('pauseBtn').textContent='▶';$('pauseSideBtn').textContent='▶ Resume';}else if(state==='paused'){state='playing';hideOverlay();$('pauseBtn').textContent='Ⅱ';$('pauseSideBtn').textContent='Ⅱ Pause';}}
+function drawBubble(context,x,y,color,r=R){const c=COLORS[color]||COLORS[0];const grad=context.createRadialGradient(x-r*.35,y-r*.42,r*.08,x,y,r*1.12);grad.addColorStop(0,c.light);grad.addColorStop(.35,c.hex);grad.addColorStop(1,shade(c.hex,-42));context.save();context.shadowColor=c.hex+'88';context.shadowBlur=9;context.beginPath();context.arc(x,y,r,0,Math.PI*2);context.fillStyle=grad;context.fill();context.shadowBlur=0;context.lineWidth=1.4;context.strokeStyle='#ffffff80';context.stroke();context.beginPath();context.ellipse(x-r*.32,y-r*.42,r*.28,r*.14,-.55,0,Math.PI*2);context.fillStyle='#ffffff9c';context.fill();context.restore();}
+function shade(hex,amt){const n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));return '#'+(1<<24|r<<16|g<<8|b).toString(16).slice(1);}
+function drawNext(){nctx.clearRect(0,0,56,56);const c=COLORS[nextColor];const g=nctx.createRadialGradient(20,17,2,28,29,23);g.addColorStop(0,c.light);g.addColorStop(.45,c.hex);g.addColorStop(1,shade(c.hex,-42));nctx.beginPath();nctx.arc(28,28,17,0,Math.PI*2);nctx.fillStyle=g;nctx.fill();nctx.strokeStyle='#ffffff8a';nctx.lineWidth=1.3;nctx.stroke();nctx.beginPath();nctx.ellipse(22,21,5,2.6,-.6,0,Math.PI*2);nctx.fillStyle='#ffffffa8';nctx.fill();}
+function neighbors(r,c){const out=[];if(c>0)out.push([r,c-1]);if(c<COLS-1)out.push([r,c+1]);const left=r%2===0?c-1:c,right=r%2===0?c:c+1;for(const rr of [r-1,r+1])if(rr>=0&&rr<MAX_ROWS){if(left>=0&&left<COLS)out.push([rr,left]);if(right>=0&&right<COLS)out.push([rr,right]);}return out;}
+function clusterFrom(r,c,color){const stack=[[r,c]],seen=new Set(),found=[];while(stack.length){const [rr,cc]=stack.pop(),key=rr+','+cc;if(seen.has(key)||rr<0||rr>=MAX_ROWS||cc<0||cc>=COLS)continue;seen.add(key);if(grid[rr][cc]!==color)continue;found.push([rr,cc]);neighbors(rr,cc).forEach(p=>stack.push(p));}return found;}
+function floatingBubbles(){const seen=new Set(),stack=[];for(let c=0;c<COLS;c++)if(grid[0][c]!==null)stack.push([0,c]);while(stack.length){const [r,c]=stack.pop(),key=r+','+c;if(seen.has(key)||!grid[r]||grid[r][c]===null)continue;seen.add(key);neighbors(r,c).forEach(p=>stack.push(p));}const drop=[];for(let r=0;r<MAX_ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]!==null&&!seen.has(r+','+c)){drop.push([r,c]);}return drop;}
+function burstAt(x,y,color){const possible=[];for(let r=0;r<MAX_ROWS;r++)for(let c=0;c<COLS;c++){if(grid[r][c]===null)possible.push({r,c,d:Math.hypot(rowX(r,c)-x,rowY(r)-y)});}possible.sort((a,b)=>a.d-b.d);let cell=possible[0];if(!cell)return false;grid[cell.r][cell.c]=color;const group=clusterFrom(cell.r,cell.c,color);if(group.length>=3){group.forEach(([r,c])=>{addParticles(rowX(r,c),rowY(r),color,7);grid[r][c]=null;});score+=group.length*10;const dropped=floatingBubbles();dropped.forEach(([r,c])=>{addParticles(rowX(r,c),rowY(r),grid[r][c],5);grid[r][c]=null;});score+=dropped.length*20;misses=0;sound(620+Math.min(group.length,8)*45,.12,'sine',.045);if(dropped.length)sound(880,.18,'triangle',.04);checkBoard();}else{misses++;sound(260,.05,'sine',.02);if(misses>=6){pushBoardDown();misses=0;}}checkDanger();updateStats();return true;}
+function pushBoardDown(){for(let r=MAX_ROWS-1;r>0;r--)grid[r]=grid[r-1].slice();grid[0]=Array.from({length:COLS},()=>randInt(Math.min(COLORS.length,4+Math.floor(level/2))));sound(160,.15,'sawtooth',.025);checkDanger();}
+function checkDanger(){if(state==='playing'&&grid.some((row,r)=>row.some(v=>v!==null)&&rowY(r)+R>=DANGER_Y))endGame(false);}
+function checkBoard(){const remaining=grid.some(row=>row.some(v=>v!==null));if(!remaining){score+=500;overlay('Board cleared!','Amazing popping! A fresh board is ready. +500 bonus points.','🏆','Next level');state='level';updateStats();}}
+function endGame(won){state='over';if(score>best){best=score;try{localStorage.setItem('bubblePopBest',String(best));}catch(e){} }updateStats();overlay(won?'You cleared it!':'Game over',`Final score: ${format(score)}. ${score>=best?'New personal best!':'Ready for another round?'}`,won?'🏆':'💥','Play again');}
+function addParticles(x,y,color,count){const c=COLORS[color].hex;for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=50+Math.random()*160;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-35,life:.45+Math.random()*.35,max:.8,color:c,size:2+Math.random()*3});}}
+function nearestCell(x,y){let bestCell=null,bestD=Infinity;for(let r=0;r<MAX_ROWS;r++)for(let c=0;c<COLS;c++){if(grid[r][c]!==null)continue;const d=Math.hypot(rowX(r,c)-x,rowY(r)-y);if(d<bestD){bestD=d;bestCell={r,c};}}return bestCell;}
+function fire(){if(state!=='playing'||projectile)return;let dx=aim.x-SHOOT_X,dy=aim.y-SHOOT_Y;if(dy>-15)dy=-15;const len=Math.hypot(dx,dy)||1;const vx=dx/len*650,vy=dy/len*650;projectile={x:SHOOT_X,y:SHOOT_Y-23,vx,vy,color:currentColor};shots++;currentColor=nextColor;nextColor=chooseColor();updateStats();drawNext();sound(420,.05,'triangle');}
+function updateProjectile(dt){if(!projectile)return;const p=projectile;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<R+5){p.x=R+5;p.vx=Math.abs(p.vx);}if(p.x>W-R-5){p.x=W-R-5;p.vx=-Math.abs(p.vx);}let hit=p.y<R+START_Y-6; if(!hit){outer:for(let r=0;r<MAX_ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]!==null&&Math.hypot(p.x-rowX(r,c),p.y-rowY(r))<R*2-.5){hit=true;break outer;}}
+ if(hit){const cell=nearestCell(p.x,p.y);if(cell){burstAt(rowX(cell.r,cell.c),rowY(cell.r),p.color);}else{endGame(false);}projectile=null;}
+}
+function update(dt){if(state==='playing'){updateProjectile(dt);}particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt;});particles=particles.filter(p=>p.life>0);}
+function drawBackground(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#18203d');g.addColorStop(1,'#10162d');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.save();ctx.strokeStyle='#ffffff09';ctx.lineWidth=1;for(let x=10;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=10;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}ctx.restore();const rg=ctx.createRadialGradient(W/2,SHOOT_Y,5,W/2,SHOOT_Y,220);rg.addColorStop(0,'#7764d51c');rg.addColorStop(1,'#7764d500');ctx.fillStyle=rg;ctx.fillRect(0,390,W,290);}
+function drawAim(){if(state!=='playing'||projectile)return;let dx=aim.x-SHOOT_X,dy=aim.y-(SHOOT_Y-20);if(dy>-10)dy=-10;const len=Math.hypot(dx,dy)||1;let vx=dx/len,vy=dy/len,x=SHOOT_X,y=SHOOT_Y-20;ctx.save();ctx.setLineDash([4,8]);ctx.lineWidth=2;ctx.strokeStyle='#ffffff80';ctx.beginPath();ctx.moveTo(x,y);for(let i=0;i<100;i++){let step=7;x+=vx*step;y+=vy*step;if(x<R){x=R;vx=Math.abs(vx);}if(x>W-R){x=W-R;vx=-Math.abs(vx);}if(y<START_Y+R||y>SHOOT_Y-35)break;ctx.lineTo(x,y);}ctx.stroke();ctx.restore();}
+function drawLauncher(){ctx.save();ctx.translate(SHOOT_X,SHOOT_Y);ctx.fillStyle='#343b66';ctx.beginPath();ctx.arc(0,0,29,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#515a91';ctx.beginPath();ctx.arc(0,0,21,Math.PI,Math.PI*2);ctx.fill();ctx.restore();drawBubble(ctx,SHOOT_X,SHOOT_Y-20,currentColor,16);}
+function render(){drawBackground();ctx.save();ctx.strokeStyle='#ff7c9b75';ctx.setLineDash([8,7]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,DANGER_Y);ctx.lineTo(W,DANGER_Y);ctx.stroke();ctx.restore();for(let r=0;r<MAX_ROWS;r++)for(let c=0;c<COLS;c++){const color=grid[r][c];if(color!==null)drawBubble(ctx,rowX(r,c),rowY(r),color);}drawAim();if(projectile)drawBubble(ctx,projectile.x,projectile.y,projectile.color);drawLauncher();particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;}
+function loop(now){const dt=Math.min((now-lastTime)/1000||0,.033);lastTime=now;update(dt);render();raf=requestAnimationFrame(loop);}
+function pointerPos(e){const rect=canvas.getBoundingClientRect();return {x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*H/rect.height};}
+canvas.addEventListener('pointermove',e=>{aim=pointerPos(e);});canvas.addEventListener('pointerdown',e=>{e.preventDefault();aim=pointerPos(e);if(state==='ready'||state==='over'){startGame();return;}if(state==='level'){level++;score=score;state='playing';resetLevel();hideOverlay();updateStats();return;}if(state==='playing')fire();});
+$('startBtn').addEventListener('click',()=>{if(state==='paused'){pauseGame();return;}if(state==='level'){level++;state='playing';resetLevel();updateStats();hideOverlay();return;}startGame();});
+$('newBtn').addEventListener('click',startGame);$('pauseBtn').addEventListener('click',pauseGame);$('pauseSideBtn').addEventListener('click',pauseGame);
+$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫':'♪';$('soundBtn').style.color=soundOn?'#69e6cb':'';if(soundOn)sound(660,.08);});
+window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){if(['playing','ready','over','level'].includes(state)){e.preventDefault();if(state==='playing')fire();else if(state==='level'){$('startBtn').click();}else startGame();}}if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();pauseGame();}if(['ArrowLeft','ArrowRight'].includes(e.code)&&state==='playing'){e.preventDefault();aim.x=Math.max(30,Math.min(W-30,aim.x+(e.code==='ArrowLeft'?-22:22)));aim.y=Math.min(aim.y,SHOOT_Y-100);}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pauseGame();});
+makeLegend();createBoard();drawNext();updateStats();overlay('Ready to pop?','Aim at matching bubbles. Connect three or more of the same color to pop them!','🫧','Start game');lastTime=performance.now();raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
